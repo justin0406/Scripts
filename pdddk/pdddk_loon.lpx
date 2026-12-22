@@ -1,0 +1,16 @@
+#!name = 拼多多打卡 (Loon 适配版)
+#!desc = 拼多多 App 每日打卡 + 消费券点亮。打开拼多多/百亿补贴页自动抓 CK，每天 08:18 自动执行。基于 ZenmoFeiShi/Qx pdddk.js v1.2.0 适配 Loon，仅增加 Qx API 兼容层，业务逻辑与原版一致。
+#!author = ZenmoFeiShi / Loon adapter (justin0406)
+#!homepage = https://github.com/justin0406/Scripts/tree/main/pdddk
+#!tag = 签到
+#!date = 2026-12-23
+#!loon_version = 3.5.1(983)
+
+[Script]
+request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+request if ${url} ~= /^https:\/\/mobile\.yangkeduo\.com\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+cron "18 8 * * *" then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡", timeout=300
+
+[MITM]
+hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com
