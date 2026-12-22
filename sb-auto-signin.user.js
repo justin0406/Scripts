@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         烧饼论坛 自动签到 (CAP 版)
 // @namespace    https://sb.sb/
-// @version      2.2.1
+// @version      2.2.2
 // @description  在 Safari 打开烧饼论坛时自动完成 /checkin/ 每日签到（cap 工作量证明由站点自身组件完成）。
 // @match        *://sb.sb/*
 // @updateURL    https://raw.githubusercontent.com/justin0406/Scripts/main/sb-auto-signin.user.js
@@ -44,9 +44,12 @@
     const warn = (...a) => console.warn(LOG, ...a);
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+    /* 论坛的「一天」按 UTC 日期算（页面日历的 today / 今日已签到 在 UTC 零点切换，
+       即北京时间 08:00），这里用 UTC 日期，避免本地 0~8 点打开页面时把当天的
+       缓存误记成“已处理”，导致 8 点后真正的签到时被跳过。 */
     const todayKey = () => {
         const d = new Date();
-        return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        return `${d.getUTCFullYear()}-${d.getUTCMonth() + 1}-${d.getUTCDate()}`;
     };
 
     /* Stay / 其它管理器不一定提供 GM_*：全部包一层，失败退回 localStorage */
@@ -271,13 +274,15 @@
         if (busy) return;
         busy = true;
         try {
-            if (!force && auto && store.get(KEY_LAST, '') === todayKey()) {
-                log('今日已处理，跳过');
+            // 签到页始终以服务端渲染的状态为准：即使本地缓存已是“今日已处理”，
+            // 只要页面不是「今日已签到」，signOnPage 也会继续签到。
+            if (isSigninPath()) {
+                await signOnPage();
                 return;
             }
 
-            if (isSigninPath()) {
-                await signOnPage();
+            if (!force && auto && store.get(KEY_LAST, '') === todayKey()) {
+                log('今日已处理，跳过');
                 return;
             }
 
