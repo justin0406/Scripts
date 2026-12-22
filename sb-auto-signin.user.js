@@ -4,8 +4,8 @@
 // @version      2.2.2
 // @description  在 Safari 打开烧饼论坛时自动完成 /checkin/ 每日签到（cap 工作量证明由站点自身组件完成）。
 // @match        *://sb.sb/*
-// @updateURL    https://raw.githubusercontent.com/justin0406/Scripts/main/sb-auto-signin.user.js
-// @downloadURL  https://raw.githubusercontent.com/justin0406/Scripts/main/sb-auto-signin.user.js
+// @updateURL    https://raw.githubusercontent.com/justin0406/sb-checkin/main/sb-auto-signin.user.js
+// @downloadURL  https://raw.githubusercontent.com/justin0406/sb-checkin/main/sb-auto-signin.user.js
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
