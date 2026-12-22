@@ -1,0 +1,26 @@
+#!name = 中国移动签到 (Qx 版 Loon 适配)
+#!desc = 基于 ZenmoFeiShi/Qx cmcc_sign.js v1.0.0，加了 Loon API 兼容层。打开中国移动 App「签到有礼」页自动抓 CK，每天自动签到并领取累计奖励。
+#!author = ZenmoFeiShi / Loon adapter (justin0406)
+#!homepage = https://github.com/justin0406/Scripts/tree/main/cmcc
+#!tag = 签到
+#!date = 2026-12-23
+#!loon_version = 3.5.1(983)
+
+[General]
+real-ip = wx.10086.cn,*.10086.cn
+
+[Rule]
+DOMAIN,wx.10086.cn,DIRECT
+DOMAIN,client.app.coc.10086.cn,DIRECT
+
+[Script]
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\// then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\// then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20
+request if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20, requires_body=true
+response if ${url} ~= /^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin/i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20, requires_body=true
+request if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20, requires_body=true
+response if ${url} ~= /^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin/i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动 Cookie", timeout=20, requires_body=true
+cron "5 8 * * *" then script("https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js") with tag="中国移动签到", timeout=60
+
+[MITM]
+hostname = wx.10086.cn, client.app.coc.10086.cn
