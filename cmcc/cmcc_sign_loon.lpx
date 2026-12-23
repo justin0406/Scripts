@@ -1,5 +1,5 @@
 #!name = 中国移动签到 (Qx 版 Loon 适配)
-#!desc = 基于 ZenmoFeiShi/Qx cmcc_sign.js v1.0.0，加了 Loon API 兼容层。打开中国移动 App「签到有礼」页自动抓 CK，每天自动签到并领取累计奖励。
+#!desc = 基于 ZenmoFeiShi/Qx cmcc_sign.js v1.0.1，加了 Loon API 兼容层。打开中国移动 App「签到有礼」页自动抓 CK，每天自动签到并领取累计奖励；优先直接签到，CK 失效才刷新重试。
 #!author = ZenmoFeiShi / Loon adapter (justin0406)
 #!homepage = https://github.com/justin0406/Scripts/tree/main/cmcc
 #!tag = 签到
