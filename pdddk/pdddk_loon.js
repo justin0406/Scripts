@@ -106,6 +106,27 @@ function pddLog(text) {
     console.log("[拼多多打卡] " + text);
 }
 
+function pddMaskUid(uid) {
+    const s = String(uid || "");
+    return s ? (s.length <= 4 ? "****" : "****" + s.slice(-4)) : "(空)";
+}
+
+// 调试开关：仅本地排障时改为 true；默认日志不输出接口响应体原文。
+const PDD_DEBUG_BODY = false;
+function pddBodyDigest(body) {
+    const text = String(body || "");
+    const parts = ["len=" + text.length];
+    let json = null;
+    try { json = JSON.parse(text); } catch (e) {}
+    if (json && typeof json === "object") {
+        if (json.success !== undefined) parts.push("success=" + json.success);
+        const code = pddRespCode(json);
+        if (code !== null) parts.push("error_code=" + code);
+    }
+    if (PDD_DEBUG_BODY) parts.push("body=" + text.slice(0, 240));
+    return parts.join(" ");
+}
+
 function pddError(err) {
     return (err && (err.message || err.error)) || String(err || "未知错误");
 }
@@ -426,7 +447,7 @@ async function pddSignCron() {
         pddNotify("CK 不完整", "缺少 " + (!st.token ? "PDDAccessToken" : "pdd_user_id") + "，请打开拼多多百亿补贴会员页一次");
         return;
     }
-    pddLog("开始：uid=" + st.uid + "，token 长度=" + st.token.length);
+    pddLog("开始：uid=" + pddMaskUid(st.uid) + "，token 长度=" + st.token.length);
 
     let indexRes;
     try {
@@ -435,7 +456,7 @@ async function pddSignCron() {
         pddNotify("打卡失败", "网络请求失败：" + pddError(e));
         return;
     }
-    pddLog("index HTTP=" + indexRes.status + " body=" + String(indexRes.body || "").slice(0, 200));
+    pddLog("index HTTP=" + indexRes.status + " " + pddBodyDigest(indexRes.body));
 
     if (pddIsAuthFail(indexRes.json)) {
         pddAuthFailed = true;
@@ -481,7 +502,7 @@ async function pddSignCron() {
         pddNotify("打卡失败", "签到请求失败：" + pddError(e));
         return;
     }
-    pddLog("manual_sign HTTP=" + signRes.status + " body=" + String(signRes.body || "").slice(0, 200));
+    pddLog("manual_sign HTTP=" + signRes.status + " " + pddBodyDigest(signRes.body));
 
     if (pddIsAuthFail(signRes.json)) {
         pddAuthFailed = true;
@@ -748,7 +769,7 @@ async function pddLightUpCron() {
         return;
     }
     if (idx.status < 0) {
-        pddLog("点亮：未返回点亮模块，body=" + String((idx.res && idx.res.body) || "").slice(0, 240));
+        pddLog("点亮：未返回点亮模块，HTTP=" + (idx.res && idx.res.status != null ? idx.res.status : "-") + " " + pddBodyDigest(idx.res && idx.res.body));
         pddNotify("消费券点亮不可用", enc ? "接口未返回点亮模块，账号可能未参与该活动" : "未获取到点亮活动，请打开拼多多 → 百亿补贴 → 消费券页一次再运行");
         return;
     }

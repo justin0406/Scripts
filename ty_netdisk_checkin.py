@@ -65,6 +65,26 @@ def wait_with_countdown(delay_seconds, task_name):
         time.sleep(sleep_time)
         remaining -= sleep_time
 
+def mask_account(account):
+    """脱敏账号：手机号保留前3后4，邮箱保留首字符与域名，其余打码。"""
+    s = str(account or "")
+    if not s:
+        return "(空)"
+    if "@" in s:
+        name, _, domain = s.partition("@")
+        return (name[:1] + "***@" + domain) if name else "***@" + domain
+    if len(s) >= 7:
+        return s[:3] + "****" + s[-4:]
+    if len(s) >= 3:
+        return s[0] + "***" + s[-1]
+    return "***"
+
+def account_for_log(account):
+    """日志/通知默认脱敏；仅 TY_DEBUG=1 时输出原文。"""
+    if os.getenv("TY_DEBUG", "").lower() in ("1", "true", "yes"):
+        return str(account or "")
+    return mask_account(account)
+
 def notify_user(title, content):
     """统一通知函数"""
     if hadsend:
@@ -131,7 +151,7 @@ class TianYiYunPan:
             import json
             import urllib.parse
 
-            print(f"👤 账号{self.index}: 开始登录 {self.username}")
+            print(f"👤 账号{self.index}: 开始登录 {account_for_log(self.username)}")
 
             headers = {
                 "User-Agent": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
@@ -330,7 +350,7 @@ class TianYiYunPan:
             
             # 登录
             if not self.login():
-                error_msg = f"❌ 账号{self.index}: {self.username}\n登录失败，无法完成签到"
+                error_msg = f"❌ 账号{self.index}: {account_for_log(self.username)}\n登录失败，无法完成签到"
                 print(error_msg)
                 return error_msg, False
             
@@ -340,7 +360,7 @@ class TianYiYunPan:
             # 格式化结果
             result_msg = f"""☁️ 天翼云盘签到结果
 
-👤 账号信息: {self.username}
+👤 账号信息: {account_for_log(self.username)}
 📊 签到状态: {sign_result}
 🕐 完成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"""
 
