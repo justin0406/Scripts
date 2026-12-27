@@ -9,15 +9,16 @@ new Env('天翼云盘签到')
 import time
 import re
 import json
-import base64
-import hashlib
 import urllib.parse
-import hmac
-import rsa
-import requests
 import random
 import os
+import tempfile
 from datetime import datetime, timedelta
+
+import rsa
+import requests
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # ---------------- 统一通知模块加载 ----------------
 hadsend = False
@@ -97,9 +98,9 @@ def notify_user(title, content):
         print(f"📢 {title}")
         print(f"📄 {content}")
 
-# 常量定义
-BI_RM = list("0123456789abcdefghijklmnopqrstuvwxyz")
-B64MAP = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+# 登录最多尝试次数（网络抖动/页面异常时重试；账号密码错误等业务失败不重试）
+LOGIN_MAX_ATTEMPTS = max(1, int(os.getenv("TY_LOGIN_ATTEMPTS", "3") or "3"))
+LOGIN_RETRY_DELAY = 2
 
 class TianYiYunPan:
     def __init__(self, username, password, index):
@@ -107,205 +108,195 @@ class TianYiYunPan:
         self.password = password
         self.index = index
         self.session = requests.Session()
-        
-    def int2char(self, a):
-        return BI_RM[a]
-
-    def b64tohex(self, a):
-        d = ""
-        e = 0
-        c = 0
-        for i in range(len(a)):
-            if list(a)[i] != "=":
-                v = B64MAP.index(list(a)[i])
-                if 0 == e:
-                    e = 1
-                    d += self.int2char(v >> 2)
-                    c = 3 & v
-                elif 1 == e:
-                    e = 2
-                    d += self.int2char(c << 2 | v >> 4)
-                    c = 15 & v
-                elif 2 == e:
-                    e = 3
-                    d += self.int2char(c)
-                    d += self.int2char(v >> 2)
-                    c = 3 & v
-                else:
-                    e = 0
-                    d += self.int2char(c << 2 | v >> 4)
-                    d += self.int2char(15 & v)
-        if e == 1:
-            d += self.int2char(c << 2)
-        return d
+        # 传输层有限重试：仅对连接/读取错误与 429/502/503/504 生效，GET/POST 均适用
+        retry = Retry(
+            total=2,
+            connect=2,
+            read=2,
+            status=2,
+            backoff_factor=0.5,
+            status_forcelist=(429, 502, 503, 504),
+            allowed_methods=frozenset(["GET", "POST"]),
+            raise_on_status=False,
+        )
+        adapter = HTTPAdapter(max_retries=retry)
+        self.session.mount("https://", adapter)
+        self.session.mount("http://", adapter)
 
     def rsa_encode(self, j_rsakey, string):
         rsa_key = f"-----BEGIN PUBLIC KEY-----\n{j_rsakey}\n-----END PUBLIC KEY-----"
         pubkey = rsa.PublicKey.load_pkcs1_openssl_pem(rsa_key.encode())
-        result = self.b64tohex((base64.b64encode(rsa.encrypt(f'{string}'.encode(), pubkey))).decode())
-        return result
+        return rsa.encrypt(f'{string}'.encode(), pubkey).hex()
 
     def login(self):
-        """登录天翼云盘：兼容 2026 新版 wap 登录页"""
-        try:
-            import json
-            import urllib.parse
-
-            print(f"👤 账号{self.index}: 开始登录 {account_for_log(self.username)}")
-
-            headers = {
-                "User-Agent": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
-                "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-                "Accept-Language": "zh-CN,zh;q=0.9",
-            }
-            self.session.headers.update(headers)
-
-            def add_param(url, key, value):
-                if key + "=" in url:
-                    return url
-                sep = "&" if "?" in url else "?"
-                return url + sep + key + "=" + urllib.parse.quote(str(value))
-
-            def parse_json_or_jsonp(resp_text):
-                txt = resp_text.strip()
-                if txt.startswith("callbackMsg("):
-                    txt = txt[len("callbackMsg("):]
-                    if txt.endswith(");"):
-                        txt = txt[:-2]
-                    elif txt.endswith(")"):
-                        txt = txt[:-1]
-                return json.loads(txt)
-
-            urlToken = "https://m.cloud.189.cn/udb/udb_login.jsp?pageId=1&pageKey=default&clientType=wap&redirectURL=https://m.cloud.189.cn/zhuanti/2021/shakeLottery/index.html"
-            r = self.session.get(urlToken, headers=headers, timeout=15)
-
-            match = re.search(r"https?://[^\s'\"]+", r.text)
-            if not match:
-                raise Exception("获取登录URL失败")
-
-            auto_url = match.group()
-            r = self.session.get(auto_url, headers={**headers, "Referer": urlToken}, timeout=15)
-
-            if "/index.html" in r.url:
-                login_page_url = r.url.replace("/index.html", "/login.html")
-            else:
-                login_page_url = r.url
-
-            login_page_url = add_param(login_page_url, "protocol", "https")
-            login_page_url = add_param(login_page_url, "showback", "true")
-
-            r = self.session.get(
-                login_page_url,
-                headers={**headers, "Referer": auto_url},
-                timeout=15
-            )
-
-            if "j_isPwdRsa" not in r.text:
-                with open("/tmp/189_login_page_error.html", "w", encoding="utf-8") as f:
-                    f.write(r.text)
-                raise Exception("获取账号密码登录页失败，页面已保存到 /tmp/189_login_page_error.html")
-
-            query = urllib.parse.urlsplit(r.url).query
-            conf_url = "https://open.e.189.cn/api/logbox/oauth2/wap/appConf.do?" + query
-
-            rc = self.session.post(
-                conf_url,
-                headers={**headers, "Referer": r.url},
-                timeout=15
-            )
-
-            conf = rc.json()
-            if str(conf.get("result")) != "0":
-                raise Exception(f"appConf 获取失败: {conf.get('msg', conf)}")
-
-            data_conf = conf.get("data") or {}
-
-            appKey = data_conf.get("appKey", "cloud")
-
-            # 2026-12 wap 登录页 v5.0 起不再在 HTML 内嵌 j_rsaKey，改由 encryptConf 接口下发公钥和加密前缀
-            enc_resp = self.session.post(
-                "https://open.e.189.cn/api/logbox/config/encryptConf.do",
-                data={"appId": appKey},
-                headers={**headers, "Referer": r.url},
-                timeout=15
-            )
-            enc = enc_resp.json()
-            enc_data = enc.get("data") or {}
-            j_rsakey = enc_data.get("pubKey", "")
-            rsa_pre = enc_data.get("pre", "{RSA}")
-            if str(enc.get("result")) != "0" or not j_rsakey:
-                raise Exception(f"encryptConf 获取RSA公钥失败: {enc.get('msg', enc)}")
-
-            accountType = data_conf.get("accountType", "02")
-            paramId = data_conf.get("paramId", "")
-            lt = data_conf.get("lt", "")
-            reqId = data_conf.get("reqId", "")
-            state = data_conf.get("state", "")
-            isOauth2 = str(data_conf.get("isOauth2", True)).lower()
-            returnUrl = urllib.parse.quote(data_conf.get("returnUrl", ""), safe="")
-
-            if not paramId or not lt or not reqId or not returnUrl:
-                raise Exception("appConf 关键参数不完整")
-
-            self.session.headers.update({"lt": lt})
-
-            username_plain = self.username
-            if str(data_conf.get("hasAt", "false")).lower() == "true" and "@" not in username_plain:
-                username_plain = username_plain + "@189.cn"
-
-            username_encrypted = self.rsa_encode(j_rsakey, username_plain)
-            password_encrypted = self.rsa_encode(j_rsakey, self.password)
-
-            login_url = "https://open.e.189.cn/api/logbox/oauth2/loginSubmit.do"
-
-            params = {
-                "apptype": "wap",
-                "appKey": appKey,
-                "accountType": accountType,
-                "dynamicCheck": "false",
-                "userName": rsa_pre + username_encrypted,
-                "epd": rsa_pre + password_encrypted,
-                "version": "v2.0",
-                "returnUrl": returnUrl,
-                "isConfigurable": "true",
-                "isOauth2": isOauth2,
-                "state": state,
-                "paramId": paramId,
-                "lt": lt,
-                "REQID": reqId,
-                "callbackMsg": "callbackMsg",
-            }
-
-            r = self.session.get(
-                login_url,
-                params=params,
-                headers={
-                    **headers,
-                    "Referer": r.url,
-                    "Accept": "*/*",
-                },
-                timeout=15
-            )
-
+        """登录天翼云盘：异常时有限次重试，业务失败（账号密码错误等）直接返回 False。"""
+        last_error = None
+        for attempt in range(1, LOGIN_MAX_ATTEMPTS + 1):
             try:
-                result = r.json()
-            except Exception:
-                result = parse_json_or_jsonp(r.text)
+                return self._login_once()
+            except Exception as e:
+                last_error = e
+                if attempt < LOGIN_MAX_ATTEMPTS:
+                    print(f"⚠️ 账号{self.index}: 第 {attempt} 次登录异常 - {e}，{LOGIN_RETRY_DELAY}s 后重试")
+                    time.sleep(LOGIN_RETRY_DELAY)
+        print(f"❌ 账号{self.index}: 登录异常（已尝试 {LOGIN_MAX_ATTEMPTS} 次）- {last_error}")
+        return False
 
-            if str(result.get("result")) == "0":
-                print(f"✅ 账号{self.index}: 登录成功")
-                redirect_url = result.get("toUrl")
-                if redirect_url:
-                    self.session.get(redirect_url, headers=headers, timeout=15)
-                return True
+    def _login_once(self):
+        """单次登录流程：兼容 2026 新版 wap 登录页"""
+        print(f"👤 账号{self.index}: 开始登录 {account_for_log(self.username)}")
 
-            msg = result.get("msg") or result.get("message") or result
-            print(f"❌ 账号{self.index}: 登录失败 - {msg}")
-            return False
+        headers = {
+            "User-Agent": "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9",
+        }
+        self.session.headers.update(headers)
 
-        except Exception as e:
-            print(f"❌ 账号{self.index}: 登录异常 - {str(e)}")
-            return False
+        def add_param(url, key, value):
+            if key + "=" in url:
+                return url
+            sep = "&" if "?" in url else "?"
+            return url + sep + key + "=" + urllib.parse.quote(str(value))
+
+        def parse_json_or_jsonp(resp_text):
+            txt = resp_text.strip()
+            if txt.startswith("callbackMsg("):
+                txt = txt[len("callbackMsg("):]
+                if txt.endswith(");"):
+                    txt = txt[:-2]
+                elif txt.endswith(")"):
+                    txt = txt[:-1]
+            return json.loads(txt)
+
+        urlToken = "https://m.cloud.189.cn/udb/udb_login.jsp?pageId=1&pageKey=default&clientType=wap&redirectURL=https://m.cloud.189.cn/zhuanti/2021/shakeLottery/index.html"
+        r = self.session.get(urlToken, headers=headers, timeout=15)
+
+        match = re.search(r"https?://[^\s'\"]+", r.text)
+        if not match:
+            raise Exception("获取登录URL失败")
+
+        auto_url = match.group()
+        r = self.session.get(auto_url, headers={**headers, "Referer": urlToken}, timeout=15)
+
+        if "/index.html" in r.url:
+            login_page_url = r.url.replace("/index.html", "/login.html")
+        else:
+            login_page_url = r.url
+
+        login_page_url = add_param(login_page_url, "protocol", "https")
+        login_page_url = add_param(login_page_url, "showback", "true")
+
+        r = self.session.get(
+            login_page_url,
+            headers={**headers, "Referer": auto_url},
+            timeout=15
+        )
+
+        if "j_isPwdRsa" not in r.text:
+            error_path = os.path.join(tempfile.gettempdir(), "189_login_page_error.html")
+            with open(error_path, "w", encoding="utf-8") as f:
+                f.write(r.text)
+            raise Exception(f"获取账号密码登录页失败，页面已保存到 {error_path}")
+
+        query = urllib.parse.urlsplit(r.url).query
+        conf_url = "https://open.e.189.cn/api/logbox/oauth2/wap/appConf.do?" + query
+
+        rc = self.session.post(
+            conf_url,
+            headers={**headers, "Referer": r.url},
+            timeout=15
+        )
+
+        conf = rc.json()
+        if str(conf.get("result")) != "0":
+            raise Exception(f"appConf 获取失败: {conf.get('msg', conf)}")
+
+        data_conf = conf.get("data") or {}
+
+        appKey = data_conf.get("appKey", "cloud")
+
+        # 2026-12 wap 登录页 v5.0 起不再在 HTML 内嵌 j_rsaKey，改由 encryptConf 接口下发公钥和加密前缀
+        enc_resp = self.session.post(
+            "https://open.e.189.cn/api/logbox/config/encryptConf.do",
+            data={"appId": appKey},
+            headers={**headers, "Referer": r.url},
+            timeout=15
+        )
+        enc = enc_resp.json()
+        enc_data = enc.get("data") or {}
+        j_rsakey = enc_data.get("pubKey", "")
+        rsa_pre = enc_data.get("pre", "{RSA}")
+        if str(enc.get("result")) != "0" or not j_rsakey:
+            raise Exception(f"encryptConf 获取RSA公钥失败: {enc.get('msg', enc)}")
+
+        accountType = data_conf.get("accountType", "02")
+        paramId = data_conf.get("paramId", "")
+        lt = data_conf.get("lt", "")
+        reqId = data_conf.get("reqId", "")
+        state = data_conf.get("state", "")
+        isOauth2 = str(data_conf.get("isOauth2", True)).lower()
+        # returnUrl 保持原始值，由 requests 的 params 统一编码一次（不能再 quote，否则会二次编码）
+        returnUrl = data_conf.get("returnUrl", "")
+
+        if not paramId or not lt or not reqId or not returnUrl:
+            raise Exception("appConf 关键参数不完整")
+
+        username_plain = self.username
+        if str(data_conf.get("hasAt", "false")).lower() == "true" and "@" not in username_plain:
+            username_plain = username_plain + "@189.cn"
+
+        username_encrypted = self.rsa_encode(j_rsakey, username_plain)
+        password_encrypted = self.rsa_encode(j_rsakey, self.password)
+
+        login_url = "https://open.e.189.cn/api/logbox/oauth2/loginSubmit.do"
+
+        params = {
+            "apptype": "wap",
+            "appKey": appKey,
+            "accountType": accountType,
+            "dynamicCheck": "false",
+            "userName": rsa_pre + username_encrypted,
+            "epd": rsa_pre + password_encrypted,
+            "version": "v2.0",
+            "returnUrl": returnUrl,
+            "isConfigurable": "true",
+            "isOauth2": isOauth2,
+            "state": state,
+            "paramId": paramId,
+            "lt": lt,
+            "REQID": reqId,
+            "callbackMsg": "callbackMsg",
+        }
+
+        # lt 只属于登录提交这一步：按请求携带，不写入 session 持久头，避免签到请求残留
+        r = self.session.get(
+            login_url,
+            params=params,
+            headers={
+                **headers,
+                "Referer": r.url,
+                "Accept": "*/*",
+                "lt": lt,
+            },
+            timeout=15
+        )
+
+        try:
+            result = r.json()
+        except Exception:
+            result = parse_json_or_jsonp(r.text)
+
+        if str(result.get("result")) == "0":
+            print(f"✅ 账号{self.index}: 登录成功")
+            redirect_url = result.get("toUrl")
+            if redirect_url:
+                self.session.get(redirect_url, headers=headers, timeout=15)
+            return True
+
+        msg = result.get("msg") or result.get("message") or result
+        print(f"❌ 账号{self.index}: 登录失败 - {msg}")
+        return False
 
     def sign_in(self):
         """执行签到"""
