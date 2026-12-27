@@ -13,8 +13,8 @@ HideTopPhone = switch,false,tag=隐藏首页顶部「手机」
 HideTopNearby = switch,false,tag=隐藏首页顶部「附近厅」
 HideTopAI = switch,false,tag=隐藏首页顶部「AI 尝鲜」
 HideTopEnterprise = switch,false,tag=隐藏首页顶部「政企」
-HideBottomAI = switch,true,tag=隐藏底部 AI / 灵犀入口
-HideBottomVideo = switch,false,tag=隐藏底部「视频 / 探索 / 娱乐」
+HideBottomAI = switch,true,tag=隐藏底部AI/灵犀入口
+HideBottomVideo = switch,false,tag=隐藏底部「视频/探索/娱乐」
 
 [General]
 real-ip = wx.10086.cn, client.app.coc.10086.cn, h.app.coc.10086.cn
@@ -39,12 +39,12 @@ http-request ^https:\/\/h\.app\.coc\.10086\.cn\/cmccpure\/(settings|save|reset|c
 
 # === 每日多账号签到 ===
 cron "5 8 * * *" script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,tag=中国移动签到,timeout=180,enable=true
-http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=false,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
-http-response ^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\/ script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=false,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
-http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
-http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
-http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
-http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag="中国移动签到 CK",enable=true
+http-request ^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=false,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
+http-response ^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\/ script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=false,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
+http-request ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
+http-response ^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
+http-request ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
+http-response ^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin script-path=https://raw.githubusercontent.com/justin0406/Scripts/main/cmcc/cmcc_sign_loon.js,requires-body=true,timeout=60,argument=[{capture}],tag=中国移动签到CK,enable=true
 
 [MITM]
 hostname = wx.10086.cn, client.app.coc.10086.cn, h.app.coc.10086.cn
