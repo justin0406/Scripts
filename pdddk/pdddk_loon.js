@@ -201,15 +201,22 @@ function pddCaptureRequest(req) {
     const url = String((req && req.url) || "");
     const headers = (req && req.headers) || {};
     const st = pddLoad();
+    // 只维护网页域（m.pinduoduo.net 等）的 st.cookies 桶。api.pinduoduo.com 的 Cookie 只属于 API 域，
+    // 从不被 pddBuildCookie 读取，也不会发给后续请求：明确忽略，并清理旧版本遗留的 apiCookies 死桶。
     const isApiHost = /^https?:\/\/api\.pinduoduo\.com\//i.test(url);
-    const bucketName = isApiHost ? "apiCookies" : "cookies";
-    if (!st[bucketName] || typeof st[bucketName] !== "object") st[bucketName] = {};
 
     let dirty = false;
+    if (st.apiCookies) {
+        delete st.apiCookies;
+        dirty = true;
+    }
     const oldToken = st.token || "";
 
-    const cookieMap = pddParseCookie(pddHeader(headers, "cookie"));
-    if (Object.keys(cookieMap).length && pddMergeCookies(st[bucketName], cookieMap)) dirty = true;
+    const cookieMap = isApiHost ? {} : pddParseCookie(pddHeader(headers, "cookie"));
+    if (Object.keys(cookieMap).length) {
+        if (!st.cookies || typeof st.cookies !== "object") st.cookies = {};
+        if (pddMergeCookies(st.cookies, cookieMap)) dirty = true;
+    }
 
     const ckEtag = cookieMap.ETag || cookieMap.etag || "";
     const hdrEtag = pddHeader(headers, "etag").trim();
