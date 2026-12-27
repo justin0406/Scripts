@@ -6,7 +6,7 @@
 #!loon_version = 3.5.1(983)
 
 [Argument]
-capture = switch,true,tag=签到 CK 抓包,desc=抓取 wx.10086.cn / client.app.coc.10086.cn 的签到凭证；抓完所有账号后可关闭（App 内「净化设置」保存的开关优先于此项）
+capture = switch,true,tag=签到CK抓包,desc=抓取 wx.10086.cn / client.app.coc.10086.cn 的签到凭证；抓完所有账号后可关闭（App 内「净化设置」保存的开关优先于此项）
 HideTopFamily = switch,false,tag=隐藏首页顶部「爱家」
 HideTopAge = switch,false,tag=隐藏首页顶部「网龄」
 HideTopPhone = switch,false,tag=隐藏首页顶部「手机」
