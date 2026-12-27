@@ -18,6 +18,8 @@
 [MITM]
 hostname = wx.10086.cn, client.app.coc.10086.cn
 */
+// 构建产物（勿直接编辑）：由 src/cmcc/ 单源生成，运行 `node tools/build.mjs` 重新生成，`node tools/build.mjs --check` 校验漂移。
+// 上游基线：Tag36/Surge cmcc.sgmodule（cmcc_sign.js v1.1.0，上游参考 commit c48cac0）；本仓审计修复仅改单源，不再与上游逐字节一致。
 
 // === Loon 兼容层（将 QX API 适配至 Loon 官方 Scripting API；timeout 单位为 ms）===
 (function (g) {
@@ -206,6 +208,41 @@ hostname = wx.10086.cn, client.app.coc.10086.cn
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 // === Loon 兼容层结束 ===
+
+// 把 autoLogin 模板同步给 Paperclip（MaYIHEI/paperclip cmcc.js）的 cmcc_login 存储。
+// Loon 同一请求只执行第一条命中的 Request Script，本插件的 autoLogin 钩子排在前面，
+// Paperclip 的抓取脚本永远选不中；这里代它写一份，避免那边续登用的模板过期。
+function cmccSyncPaperclipLogin(plain, tel) {
+    try {
+        var raw = $prefs.valueForKey("cmcc_login");
+        var arr = [];
+        if (raw) {
+            try { arr = JSON.parse(raw); } catch (e) { arr = []; }
+        }
+        if (!Array.isArray(arr)) arr = [];
+        var mine = String(tel || "");
+        var out = [];
+        var replaced = false;
+        for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (typeof item !== "string") continue;
+            var o = null;
+            try { o = JSON.parse(item); } catch (e) {}
+            var t = o && o.tel ? String(o.tel) : "";
+            if (mine && t === mine) {
+                if (!replaced) { out.push(plain); replaced = true; }
+                continue;
+            }
+            out.push(item);
+        }
+        if (!replaced) out.push(plain);
+        $prefs.setValueForKey(JSON.stringify(out), "cmcc_login");
+    } catch (e) {}
+}
+
+function cmccOnAutoLoginCaptured(plain, tel) {
+    cmccSyncPaperclipLogin(plain, tel);
+}
 
 function cmHex(s) {
   var o = new Uint8Array(s.length / 2);
@@ -653,37 +690,6 @@ function cmccUpdateAccount(patch, explicitPhone, explicitKey) {
     return { db: db, key: key, state: merged, isNew: isNew, hadTpl: hadTpl };
 }
 
-// 把 autoLogin 模板同步给 Paperclip（MaYIHEI/paperclip cmcc.js）的 cmcc_login 存储。
-// Loon 同一请求只执行第一条命中的 Request Script，本插件的 autoLogin 钩子排在前面，
-// Paperclip 的抓取脚本永远选不中；这里代它写一份，避免那边续登用的模板过期。
-function cmccSyncPaperclipLogin(plain, tel) {
-    try {
-        var raw = $prefs.valueForKey("cmcc_login");
-        var arr = [];
-        if (raw) {
-            try { arr = JSON.parse(raw); } catch (e) { arr = []; }
-        }
-        if (!Array.isArray(arr)) arr = [];
-        var mine = String(tel || "");
-        var out = [];
-        var replaced = false;
-        for (var i = 0; i < arr.length; i++) {
-            var item = arr[i];
-            if (typeof item !== "string") continue;
-            var o = null;
-            try { o = JSON.parse(item); } catch (e) {}
-            var t = o && o.tel ? String(o.tel) : "";
-            if (mine && t === mine) {
-                if (!replaced) { out.push(plain); replaced = true; }
-                continue;
-            }
-            out.push(item);
-        }
-        if (!replaced) out.push(plain);
-        $prefs.setValueForKey(JSON.stringify(out), "cmcc_login");
-    } catch (e) {}
-}
-
 function cmccPickParams(text, out) {
     if (!text) return;
     var s = String(text);
@@ -776,7 +782,7 @@ function cmccOnRequestBody() {
         if (tel) p.phone = tel;
         var res2 = cmccUpdateAccount(p, tel);
         if (res2.isNew || !res2.hadTpl) cmccCaptureNotify(res2.key, "自动登录模板已保存，可自动刷新 CK", res2.isNew);
-        cmccSyncPaperclipLogin(plain, tel);
+        cmccOnAutoLoginCaptured(plain, tel);
     }
 }
 

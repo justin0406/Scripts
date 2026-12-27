@@ -6,6 +6,7 @@ import crypto from "node:crypto";
 import { loadScript, toHex } from "./_load.mjs";
 
 const TARGETS = [
+  { name: "cmcc_sign.js", file: "cmcc/cmcc_sign.js" },
   { name: "cmcc_sign_loon.js", file: "cmcc/cmcc_sign_loon.js" },
   { name: "cmcc-ad-clean.js", file: "cmcc/cmcc-ad-clean.js" },
 ];

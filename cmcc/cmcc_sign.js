@@ -17,6 +17,8 @@
 [MITM]
 hostname = wx.10086.cn, client.app.coc.10086.cn
 */
+// 构建产物（勿直接编辑）：由 src/cmcc/ 单源生成，运行 `node tools/build.mjs` 重新生成，`node tools/build.mjs --check` 校验漂移。
+// 上游基线：Tag36/Surge cmcc.sgmodule（cmcc_sign.js v1.1.0，上游参考 commit c48cac0）；本仓审计修复仅改单源，不再与上游逐字节一致。
 
 // === Surge 兼容层（将 QX API 适配至 Surge 官方 Scripting API）===
 (function (g) {
@@ -132,6 +134,9 @@ hostname = wx.10086.cn, client.app.coc.10086.cn
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);
 // === Surge 兼容层结束 ===
+
+// 共享核心在 autoLogin 抓包后的钩子：Loon 版用于同步 Paperclip 的 cmcc_login；Surge 版留空，保持核心单源。
+function cmccOnAutoLoginCaptured() {}
 
 function cmHex(s) {
   var o = new Uint8Array(s.length / 2);
@@ -671,6 +676,7 @@ function cmccOnRequestBody() {
         if (tel) p.phone = tel;
         var res2 = cmccUpdateAccount(p, tel);
         if (res2.isNew || !res2.hadTpl) cmccCaptureNotify(res2.key, "自动登录模板已保存，可自动刷新 CK", res2.isNew);
+        cmccOnAutoLoginCaptured(plain, tel);
     }
 }
 

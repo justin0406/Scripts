@@ -1,0 +1,21 @@
+//2026/12/23
+/*
+@Name：中国移动签到
+@Author：TG@ZenMoFiShi
+@Version：1.0.0
+[rewrite_local]
+^https:\/\/wx\.10086\.cn\/qwhdhub\/api\/mark\/ url script-request-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+^https:\/\/wx\.10086\.cn\/qwhdhub\/qwhdmark\/ url script-response-header https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin url script-request-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+^https:\/\/wx\.10086\.cn\/qwhdsso\/appTokenLogin url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin url script-request-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+^https:\/\/client\.app\.coc\.10086\.cn\/biz-orange\/LN\/.+autoLogin url script-response-body https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0
+
+[task_local]
+5 8 * * * https://raw.githubusercontent.com/ZenmoFeiShi/Qx/refs/heads/main/cmcc_sign.js?v=1.0.0, tag=中国移动签到, enabled=true
+
+[MITM]
+hostname = wx.10086.cn, client.app.coc.10086.cn
+*/
+// 构建产物（勿直接编辑）：由 src/cmcc/ 单源生成，运行 `node tools/build.mjs` 重新生成，`node tools/build.mjs --check` 校验漂移。
+// 上游基线：Tag36/Surge cmcc.sgmodule（cmcc_sign.js v1.1.0，上游参考 commit c48cac0）；本仓审计修复仅改单源，不再与上游逐字节一致。
