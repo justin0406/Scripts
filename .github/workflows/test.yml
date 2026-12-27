@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build drift check
+        run: node tools/build.mjs --check
+      - name: Syntax check
+        run: |
+          for f in cmcc/*.js pdddk/*.js raccoon2api/*.js cloud139.js; do node --check "$f"; done
+          python3 -m py_compile ty_netdisk_checkin.py
+      - name: Tests
+        run: node --test test/
