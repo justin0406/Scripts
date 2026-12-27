@@ -7,10 +7,10 @@
 #!loon_version = 3.5.1(983)
 
 [Script]
-request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
-request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
-request if ${url} ~= /^https:\/\/mobile\.yangkeduo\.com\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
-cron "18 8 * * *" then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js") with tag="拼多多打卡", timeout=300
+request if ${url} ~= /^https:\/\/m\.pinduoduo\.net\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js?v=1.2.0") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+request if ${url} ~= /^https:\/\/api\.pinduoduo\.com\/api\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js?v=1.2.0") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+request if ${url} ~= /^https:\/\/mobile\.yangkeduo\.com\//i then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js?v=1.2.0") with tag="拼多多打卡抓 CK", timeout=10, requires_body=false
+cron "18 8 * * *" then script("https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.js?v=1.2.0") with tag="拼多多打卡", timeout=300
 
 [MITM]
 hostname = m.pinduoduo.net, api.pinduoduo.com, mobile.yangkeduo.com

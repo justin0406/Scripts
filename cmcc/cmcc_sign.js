@@ -529,7 +529,8 @@ function cmccAccountLabel(db, key) {
 function cmccSaveAccount(key, st) {
     var db = cmccLoadDb();
     if (!key) key = cmccNormalizePhone(cmccStatePhone(st)) || db.active || "default";
-    db.accounts[key] = st;
+    // 与库内现有账号合并保存：避免运行中的旧快照覆盖抓包/学习写入的新字段（activityId/channelId 等）。
+    db.accounts[key] = cmccMergeInto(db.accounts[key], st);
     if (db.order.indexOf(key) < 0) db.order.push(key);
     cmccSaveDb(db);
 }
@@ -607,6 +608,7 @@ function cmccLearnParams(url, referer, explicitKey) {
     add(url);
     add(referer);
     if (Object.keys(patch).length) cmccUpdateAccount(patch, "", explicitKey);
+    return patch;
 }
 
 function cmccOnRequestHeader() {
@@ -916,9 +918,11 @@ async function cmccEstablish(key, st, force) {
     st.h5Token = map.QWHD_SESSION_TOKEN;
     st.h5At = now;
     st.referer = data.url;
+    // 先学习并把 activityId/channelId 同步到本地 st 再保存，避免结尾旧快照覆盖新参数。
+    var learned = cmccLearnParams("", data.url, key);
+    if (learned) Object.assign(st, learned);
     cmccSaveAccount(key, st);
     cmccLog("活动 CK 已刷新");
-    cmccLearnParams("", data.url, key);
     return { cookie: st.h5Cookie, referer: data.url };
 }
 
