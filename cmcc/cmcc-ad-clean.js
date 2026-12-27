@@ -826,6 +826,10 @@ function cmReadRequestJson() {
 
 function cmHandleSettingsPage() {
   var url = String(($request && $request.url) || "");
+  var method = String(($request && $request.method) || "GET").toUpperCase();
+  function rejectNonPost() {
+    return cmReply(405, "application/json; charset=utf-8", '{"ok":false,"error":"method_not_allowed"}');
+  }
   var GROUPS = [
     {
       title: "总开关与每日签到",
@@ -857,6 +861,7 @@ function cmHandleSettingsPage() {
   var ALL_KEYS = Object.keys(CM_DEFAULTS);
 
   if (/\/cmccpure\/save(?:\?|$)/.test(url)) {
+    if (method !== "POST") return rejectNonPost();
     var inc = cmReadRequestJson() || {};
     var qIdx = url.indexOf("?");
     if (qIdx >= 0) {
@@ -888,11 +893,13 @@ function cmHandleSettingsPage() {
   }
 
   if (/\/cmccpure\/reset(?:\?|$)/.test(url)) {
+    if (method !== "POST") return rejectNonPost();
     cmStoreWrite("", CM_SETTINGS_KEY);
     return cmReply(200, "application/json; charset=utf-8", '{"ok":true}');
   }
 
   if (/\/cmccpure\/clear_sign(?:\?|$)/.test(url)) {
+    if (method !== "POST") return rejectNonPost();
     cmStoreWrite("", CM_SIGN_STORE);
     return cmReply(200, "application/json; charset=utf-8", '{"ok":true}');
   }
@@ -926,13 +933,13 @@ function cmHandleSettingsPage() {
     'if(!D.accounts.length){var er=document.createElement("div");er.className="row";var et=document.createElement("div");et.textContent="暂无已保存账号";er.appendChild(et);ac.appendChild(er)}' +
     'else{D.accounts.forEach(function(a){var ar=document.createElement("div");ar.className="row";var l=document.createElement("div");l.textContent=a.label;var rv=document.createElement("div");rv.className="val";rv.textContent=a.status;ar.appendChild(l);ar.appendChild(rv);ac.appendChild(ar)});' +
     'var clr=document.createElement("button");clr.className="danger-btn";clr.textContent="清空已保存签到账号";var ca=0;clr.onclick=function(){if(!ca){ca=1;clr.textContent="再点一次确认清空";setTimeout(function(){ca=0;clr.textContent="清空已保存签到账号"},2500);return}' +
-    'fetch("/cmccpure/clear_sign?_t="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已清空签到账号");setTimeout(function(){location.replace("/cmccpure/settings?_t="+Date.now())},700)}else{toast("清空失败")}}).catch(function(){toast("清空失败")})};ac.appendChild(clr)}app.appendChild(ac)}})}' +
+    'fetch("/cmccpure/clear_sign?_t="+Date.now(),{method:"POST"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已清空签到账号");setTimeout(function(){location.replace("/cmccpure/settings?_t="+Date.now())},700)}else{toast("清空失败")}}).catch(function(){toast("清空失败")})};ac.appendChild(clr)}app.appendChild(ac)}})}' +
     'renderGroups();' +
     'function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},1800)}' +
     'document.getElementById("save").onclick=function(){KEYS.forEach(function(k){if(CBS[k])V[k]=CBS[k].checked?1:0});var qs=KEYS.map(function(k){return encodeURIComponent(k)+"="+(V[k]?1:0)}).join("&")+"&_t="+Date.now();' +
     'fetch("/cmccpure/save?"+qs,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(V)}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已保存，划掉重开中国移动生效")}else{toast("保存失败")}}).catch(function(){toast("保存失败：请检查 Surge MITM 与脚本")})};' +
     'var armed=0;document.getElementById("reset").onclick=function(){var b=this;if(!armed){armed=1;b.textContent="再点一次确认";setTimeout(function(){armed=0;b.textContent="恢复默认"},2500);return}' +
-    'fetch("/cmccpure/reset?_t="+Date.now()).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已恢复默认，重开生效");setTimeout(function(){location.replace("/cmccpure/settings?_t="+Date.now())},700)}else{toast("恢复默认失败")}}).catch(function(){toast("恢复默认失败")})};' +
+    'fetch("/cmccpure/reset?_t="+Date.now(),{method:"POST"}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok){toast("已恢复默认，重开生效");setTimeout(function(){location.replace("/cmccpure/settings?_t="+Date.now())},700)}else{toast("恢复默认失败")}}).catch(function(){toast("恢复默认失败")})};' +
     '</script></body></html>';
   return cmReply(200, "text/html; charset=utf-8", html);
 }

@@ -54,6 +54,7 @@ App 内「净化设置」保存的开关（含 `EnableAdClean`、`EnableSign`、
 ## 说明
 
 - 净化脚本会对接口响应做 AES 解密 / 改写 / 再加密并重算 `r-token` 签名，依赖 `client.app.coc.10086.cn`、`h.app.coc.10086.cn` 的 MITM；Loon 版用 `mock-response-body` 内嵌 3 张 PNG 图标（与 Surge `[Map Local]` 的 base64 完全一致）。
-- 签到状态存于持久化键 `cmcc_sign_qx_v1`（多账号 v2 结构），净化设置存于 `CMCC_PURE_SETTINGS`；Surge 与 Loon 各自在本机存储，互不影响。
+- 设置页 `/cmccpure/settings` 为只读 GET；写接口 `/cmccpure/save`、`/reset`、`/clear_sign` 仅接受 POST（GET 返回 405）。
+- 签到状态存于持久化键 `cmcc_sign_qx_v1`（多账号 v2 结构），净化设置存于 `CMCC_PURE_SETTINGS`；Surge 与 Loon 各自在本机存储，互不影响；Loon 抓包时同时把 autoLogin 模板按手机号同步到 Paperclip 的 `cmcc_login`。
 - 自托管范围：仅将上游 `script-path` 改到本仓库；`cmcc-ad-clean.js`、`cmcc_sign.js` 与上游字节一致。上游参考：<https://github.com/Tag36/Surge>（2026-12-27，commit `c48cac0`）。
 - 仅用于本人设备、本人账号。
