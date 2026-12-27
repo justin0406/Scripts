@@ -37,7 +37,7 @@ Surge/Loon 签到脚本仅头注释与兼容层不同，业务核心逐字节一
 零 npm 依赖，仅用 Node 内置测试运行器（Node 20+）；脚本通过 `node:vm` 加载并 mock 代理环境全局，不联网：
 
 ```sh
-node --test test/
+node --test test/*.test.mjs
 # 或
 npm test
 ```
@@ -51,4 +51,4 @@ npm test
 - `test/raccoon-claim.test.mjs`：`raccoon_claim.user.js` 与 hub 模板 fixture 逐字校验（本机有 raccoon2api-hub 时再对照真源）
 - 语法检查：`for f in cmcc/*.js pdddk/*.js raccoon2api/*.js cloud139.js; do node --check "$f"; done && python3 -m py_compile ty_netdisk_checkin.py`
 
-CI（`.github/workflows/test.yml`）执行 `node tools/build.mjs --check`、语法检查与 `node --test test/`。
+CI（`.github/workflows/test.yml`）执行 `node tools/build.mjs --check`、语法检查与 `node --test test/*.test.mjs`。

@@ -21,4 +21,4 @@ jobs:
           for f in cmcc/*.js pdddk/*.js raccoon2api/*.js cloud139.js; do node --check "$f"; done
           python3 -m py_compile ty_netdisk_checkin.py
       - name: Tests
-        run: node --test test/
+        run: node --test test/*.test.mjs
