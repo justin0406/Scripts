@@ -1,0 +1,43 @@
+{
+  "name": "cmcc_sign_response_appTokenLogin",
+  "note": "脱敏合成样本：/qwhdsso/appTokenLogin 响应体 AES（CMCC_RESP_KEY/CMCC_REQ_IV）加密 + Set-Cookie 内 JSESSIONID 作为 appToken。",
+  "platform": "Surge http-response / Loon http-response（cmcc_sign*.js）",
+  "hook": "http-response",
+  "initialStore": {
+    "version": 2,
+    "order": [
+      "13800000000"
+    ],
+    "active": "13800000000",
+    "accounts": {
+      "13800000000": {
+        "phone": "13800000000"
+      }
+    }
+  },
+  "request": {
+    "url": "https://wx.10086.cn/qwhdsso/appTokenLogin?sid=SANITIZED_SID",
+    "headers": {
+      "User-Agent": "ChinaMobile-Sanitized/1.0"
+    }
+  },
+  "response": {
+    "headers": {
+      "Content-Type": "application/json;charset=UTF-8",
+      "Set-Cookie": "JSESSIONID=SANITIZED-RESP-JSESSIONID; Path=/; HttpOnly"
+    },
+    "body": "ykytces3RB5DjwSlDJbk08ELiKgNPHnZtaCm9UikhYAhySFTcCDF3mWFNvcv1e1Z+PdiB/TF5W7t837rH0rBGK65yYQa/0wEMNTmLRbsE+w="
+  },
+  "plaintext": {
+    "retCode": "000000",
+    "retDesc": "success",
+    "rspBody": {
+      "userName": "13800000000"
+    }
+  },
+  "expected": {
+    "appToken": "JSESSIONID=SANITIZED-RESP-JSESSIONID; Path=/; HttpOnly",
+    "phone": "13800000000",
+    "notifySubtitle": "账号 1 · CK 已获取"
+  }
+}

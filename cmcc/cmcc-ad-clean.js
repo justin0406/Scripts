@@ -12,6 +12,8 @@
 [MITM]
 hostname = client.app.coc.10086.cn, res.app.coc.10086.cn
 */
+// 构建产物（勿直接编辑）：由 src/cmcc/ad-clean.js 与 src/cmcc/crypto.js 单源生成，运行 `node tools/build.mjs` 重新生成，`--check` 校验漂移。
+// 上游基线：Tag36/Surge cmcc.sgmodule（cmcc-ad-clean.js v1.3.1，上游参考 commit c48cac0）；本仓审计修复仅改单源，不再与上游逐字节一致。
 
 var CM_KEYS = {
   "14": ["52595630684356316c5632354b59564a", "566a465351315a74566b517852546c51"],

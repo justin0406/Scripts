@@ -1,0 +1,35 @@
+{
+  "name": "cmcc_sign_request_mark",
+  "note": "脱敏合成样本：cmcc_sign.js / cmcc_sign_loon.js /qwhdhub/api/mark/ 请求头捕获钩子（Cookie 内 QWHD_SESSION_TOKEN + referer 学习活动参数）。",
+  "platform": "Surge http-request / Loon http-request（cmcc_sign*.js）",
+  "hook": "http-request",
+  "initialStore": {
+    "version": 2,
+    "order": [
+      "13800000000"
+    ],
+    "active": "13800000000",
+    "accounts": {
+      "13800000000": {
+        "phone": "13800000000"
+      }
+    }
+  },
+  "request": {
+    "url": "https://wx.10086.cn/qwhdhub/api/mark/mark31/markstatus",
+    "headers": {
+      "Cookie": "qwhd_center_router=san-route-1; yx=san-yx-1; QWHD_SESSION_TOKEN=sanitized-h5-token-0001",
+      "Referer": "https://wx.10086.cn/qwhdhub/qwhdmark/60262604?channelId=CHANNELSAN123",
+      "User-Agent": "Mozilla/5.0 (Sanitized H5)"
+    },
+    "body": "{}"
+  },
+  "expected": {
+    "h5Token": "sanitized-h5-token-0001",
+    "h5Cookie": "qwhd_center_router=san-route-1; yx=san-yx-1; QWHD_SESSION_TOKEN=sanitized-h5-token-0001",
+    "referer": "https://wx.10086.cn/qwhdhub/qwhdmark/60262604?channelId=CHANNELSAN123",
+    "activityId": "60262604",
+    "channelId": "CHANNELSAN123",
+    "notifySubtitle": "账号 1 · CK 已获取"
+  }
+}

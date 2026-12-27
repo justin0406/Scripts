@@ -1,0 +1,1 @@
+/* Loon 适配版（justin0406/Scripts）：业务逻辑取自 Tag36/Surge cmcc_sign.js（基于 ZenmoFeiShi/Qx cmcc_sign.js v1.0.1，多账号版），仅将 Surge 兼容层替换为 Loon 版 */

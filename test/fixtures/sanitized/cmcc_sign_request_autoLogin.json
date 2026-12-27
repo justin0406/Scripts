@@ -1,0 +1,40 @@
+{
+  "name": "cmcc_sign_request_autoLogin",
+  "note": "脱敏合成样本：/biz-orange/LN/.../autoLogin 请求体 AES（CMCC_REQ_KEY/CMCC_REQ_IV）加密的自动登录模板；Loon 版抓包时同步到 Paperclip 的 cmcc_login 并按 tel 去重替换，Surge 版不写 cmcc_login。",
+  "platform": "Surge / Loon http-request（cmcc_sign*.js；Paperclip 同步仅 Loon 版）",
+  "hook": "http-request",
+  "initialStore": {
+    "version": 2,
+    "order": [],
+    "active": "",
+    "accounts": {}
+  },
+  "initialPaperclipLogin": "[\"{\\\"tel\\\":\\\"13900000000\\\",\\\"xk\\\":\\\"other-xk\\\",\\\"marker\\\":\\\"keep-other\\\"}\",\"{\\\"tel\\\":\\\"13800000000\\\",\\\"xk\\\":\\\"stale-xk\\\"}\",\"sanitized-plain-string-entry\"]",
+  "request": {
+    "url": "https://client.app.coc.10086.cn/biz-orange/LN/uamonekeylogin/autoLogin",
+    "headers": {
+      "User-Agent": "ChinaMobile/12.5.9 (Sanitized)"
+    },
+    "body": "mfu0RLXIiltd8dRhz85nT3i+cVGxSNXgzURu/7HTPFX7z9pl53nL5brVNpHaWYX5fd+2kBbV3bIzTqF1oAWS3xHAOGHs49Pjkgk1nFHjD4X1cHdwS2byKoWLNbG7l5sD"
+  },
+  "plaintext": {
+    "tel": "13800000000",
+    "xk": "sanitized-xk-0001",
+    "prov": "571",
+    "city": "0579",
+    "cv": "12.5.9"
+  },
+  "expected": {
+    "accountKey": "13800000000",
+    "phone": "13800000000",
+    "tpl": "{\"tel\":\"13800000000\",\"xk\":\"sanitized-xk-0001\",\"prov\":\"571\",\"city\":\"0579\",\"cv\":\"12.5.9\"}",
+    "xk": "sanitized-xk-0001",
+    "tplUrl": "https://client.app.coc.10086.cn/biz-orange/LN/uamonekeylogin/autoLogin",
+    "loonPaperclipLogin": [
+      "{\"tel\":\"13900000000\",\"xk\":\"other-xk\",\"marker\":\"keep-other\"}",
+      "{\"tel\":\"13800000000\",\"xk\":\"sanitized-xk-0001\",\"prov\":\"571\",\"city\":\"0579\",\"cv\":\"12.5.9\"}",
+      "sanitized-plain-string-entry"
+    ],
+    "surgePaperclipLogin": "[\"{\\\"tel\\\":\\\"13900000000\\\",\\\"xk\\\":\\\"other-xk\\\",\\\"marker\\\":\\\"keep-other\\\"}\",\"{\\\"tel\\\":\\\"13800000000\\\",\\\"xk\\\":\\\"stale-xk\\\"}\",\"sanitized-plain-string-entry\"]"
+  }
+}

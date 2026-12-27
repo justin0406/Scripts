@@ -16,19 +16,39 @@
 >
 > 烧饼论坛自动签到脚本已迁移至 [`justin0406/sb-checkin`](https://github.com/justin0406/sb-checkin)。
 
+## 构建（cmcc 单源）
+
+`cmcc/cmcc_sign.js`、`cmcc/cmcc_sign_loon.js`、`cmcc/cmcc-ad-clean.js` 均为生成产物（**勿直接手改**），由 `src/cmcc/` 单源经纯 Node 构建脚本生成：
+
+- `src/cmcc/crypto.js`：三份产物共用的唯一加密栈（`cmHex`/`CM_AES`/`cmB64*`/`cmUtf8*`/`cmMd5`）
+- `src/cmcc/sign-core.js`：签到业务核心（双版本共享）
+- `src/cmcc/sign-adapter-surge.js` / `src/cmcc/sign-adapter-loon.js`：各端兼容层；Loon 版兼容层额外含 Paperclip `cmcc_login` 模板同步钩子（Surge 版为空实现）
+- `src/cmcc/ad-clean.js`：净化规则与设置页（`/* @include cmcc/crypto.js */` 展开共享加密栈）
+
+```sh
+node tools/build.mjs            # 重新生成三个脚本
+node tools/build.mjs --check    # 只校验产物与单源一致（漂移退出 1；CI 与测试门禁）
+```
+
+Surge/Loon 签到脚本仅头注释与兼容层不同，业务核心逐字节一致。上游参考 [Tag36/Surge](https://github.com/Tag36/Surge)（commit `c48cac0`）：本仓审计修复只改单源，生成产物不再承诺与上游逐字节一致。
+
 ## 测试
 
 零 npm 依赖，仅用 Node 内置测试运行器（Node 20+）；脚本通过 `node:vm` 加载并 mock 代理环境全局，不联网：
 
 ```sh
-node --test test/
+node --test test/*.test.mjs
 # 或
 npm test
 ```
 
-- `test/cmcc-crypto.test.mjs`：`cmcc_sign_loon.js` / `cmcc-ad-clean.js` 自研 AES/MD5/B64/UTF-8 对照 `node:crypto` 与 `Buffer`
+- `test/build-drift.test.mjs`：三个产物与 `src/cmcc/` 单源生成结果逐字节一致（`--check` 门禁）、双版本仅兼容层不同、三处 crypto 逐字节同源
+- `test/cmcc-crypto.test.mjs`：`cmcc_sign.js` / `cmcc_sign_loon.js` / `cmcc-ad-clean.js` 自研 AES/MD5/B64/UTF-8 对照 `node:crypto` 与 `Buffer`
 - `test/cmcc-ad-clean.test.mjs`：`CM_RULES` 13 条规则 + `/myPageWaterFall` 清空规则、顶栏/底栏/气泡字段黑名单、`cmParseArgs`/`cmHeader`、设置接口仅 POST
+- `test/fixtures-regression.test.mjs`：`test/fixtures/sanitized/` 脱敏捕获 fixture 集端到端回归（ad-clean 两种 `X-Pen` 响应改写 / `r-token` 重算；sign 请求/响应抓包、AES 模板捕获、Loon 同步 Paperclip / Surge 不写 `cmcc_login`）
 - `test/cmcc-loon-fetch.test.mjs`：Loon `$task.fetch` 重定向（301/302/303/307/308、5 跳上限）+ Cookie Jar 语义
 - `test/pdddk.test.mjs`：pdddk Cookie 抓取（明确忽略 `api.pinduoduo.com` Cookie、清理遗留 `apiCookies`）与日志脱敏
 - `test/raccoon-claim.test.mjs`：`raccoon_claim.user.js` 与 hub 模板 fixture 逐字校验（本机有 raccoon2api-hub 时再对照真源）
 - 语法检查：`for f in cmcc/*.js pdddk/*.js raccoon2api/*.js cloud139.js; do node --check "$f"; done && python3 -m py_compile ty_netdisk_checkin.py`
+
+CI（`.github/workflows/test.yml`）执行 `node tools/build.mjs --check`、语法检查与 `node --test test/*.test.mjs`。

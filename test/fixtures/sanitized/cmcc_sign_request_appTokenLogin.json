@@ -1,0 +1,34 @@
+{
+  "name": "cmcc_sign_request_appTokenLogin",
+  "note": "脱敏合成样本：/qwhdsso/appTokenLogin 请求体（JSON）捕获 jwt/appToken/base 字段，userCheckId 十六进制手机号归属账号。",
+  "platform": "Surge http-request / Loon http-request（cmcc_sign*.js）",
+  "hook": "http-request",
+  "initialStore": {
+    "version": 2,
+    "order": [],
+    "active": "",
+    "accounts": {}
+  },
+  "request": {
+    "url": "https://wx.10086.cn/qwhdsso/appTokenLogin?sid=SANITIZED_SID",
+    "headers": {
+      "User-Agent": "ChinaMobile-Sanitized/1.0",
+      "Content-Type": "application/json;charset=UTF-8"
+    },
+    "body": "{\"jwtToken\":\"sanitized.jwt.payload.signature\",\"token\":\"JSESSIONID=SANITIZED-APP-JSESSIONID\",\"provinceCode\":\"571\",\"cityCode\":\"0579\",\"userCheckId\":\"3368b4a00\",\"carrierOperator\":\"002\",\"appVersionCode\":\"12.5.9\",\"took\":123}"
+  },
+  "expected": {
+    "accountKey": "13800000000",
+    "phone": "13800000000",
+    "jwt": "sanitized.jwt.payload.signature",
+    "appToken": "JSESSIONID=SANITIZED-APP-JSESSIONID",
+    "base": {
+      "provinceCode": "571",
+      "cityCode": "0579",
+      "userCheckId": "3368b4a00",
+      "carrierOperator": "002",
+      "appVersionCode": "12.5.9"
+    },
+    "h5Ua": "ChinaMobile-Sanitized/1.0"
+  }
+}

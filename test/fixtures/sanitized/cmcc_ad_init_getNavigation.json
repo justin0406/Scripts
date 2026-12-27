@@ -1,0 +1,90 @@
+{
+  "name": "cmcc_ad_init_getNavigation",
+  "note": "脱敏合成样本：按 cmcc-ad-clean.js DN/init/getNavigation 响应形状构造；手机号/token/URL 参数均为占位值，不含真实账号数据。",
+  "platform": "Surge [http-response] / Loon http-response（cmcc-ad-clean.js）",
+  "hook": "http-response",
+  "argument": "HideTopFamily=true&HideBottomVideo=true",
+  "request": {
+    "url": "https://client.app.coc.10086.cn/biz-orange/DN/init/getNavigation?t=1700000000000",
+    "headers": {
+      "x-nonce": "sanitized-nonce-0001",
+      "User-Agent": "ChinaMobile/12.5.9"
+    }
+  },
+  "response": {
+    "headers": {
+      "X-Pen": "2",
+      "r-token": "r-token",
+      "Content-Type": "application/json"
+    },
+    "body": "r8dJ+ARYA0A3juBKyx5E+3PBaq3WhgVEkjPZ38GJmFQDSiSChuWZMwwWZBNcaFCZAYwEEYGyLsC2CvMJ1RiLbIVVDqEc+tTTEdW3e3oVhr5ZRlKYD2XKSqX3GYZVL6VYm09Xw+VcM7N4bCNMQYubjbWC9P0mKs52w4NIihynm+m6CPpBgl2NOP0UPDZDIC3FOwqizugXnO4r0dhYWdLGu3pFhsjhUxf+jBV9YJnFJu6cquwJQTw4b8H9lbs4QE0gV9eTq6rbwyr58sRtcEqPNNWasIu+20p1rOlpNpsQ5uLEQF8PsexnwUrC7zglCtCQ775O1yCma4Br/w6EdwtRnDplpC073r/SUsLLJT7sRIh7uYLu1Ay3HopjK1xbX0Y7mAXvBwLnrTaqj+40rftmIIFV9Y9jQSyXRApUN+MrXOLnIhwH3Y8VxVicxqWLMoa3fK/sGeO16R78xbvhqYP9jqd3KycCQnZZjZIKqnTio6folMR+PavqKya8YQPQR0TeKEnaT5VjKnV9VpyhPioTcLurPaKquGjtiUszfLyRAtxBbL+DtdRewIJ1Hb3FTUNG1vBXniM/pYL0wMULkvcvmJVmk8J1ngtIhnHRTrh8JwErzg5qvi3DLnZRq0DARXfPhV82G8jHwR2MIJTlJ85PjWhWgzRVzjdwBWlpCKxrVvNlf51Txm1dPbp1h9XO3IwpXF1EtHPUWwHNrYlMmq3F8M54WuZRLI89QHDWT2YFQIzaGH7mVnTC4d/PaZvOEEHl71DziIcSIXYc9vAtfSyJw2a1MlnZp1skpl/Bvl+cQiw="
+  },
+  "plaintext": {
+    "retCode": "000000",
+    "rspBody": {
+      "bnavigationService": {
+        "navigationList": [
+          {
+            "navigationId": "CT00033",
+            "navigationTitle": "首页",
+            "iconType": "1"
+          },
+          {
+            "navigationId": "CT00010",
+            "navigationTitle": "通信",
+            "iconType": "2",
+            "imgSelected": "old-sel",
+            "imgUnSelected": "old-unsel",
+            "bubble": "1"
+          },
+          {
+            "navigationId": "CT00115",
+            "navigationTitle": "视频",
+            "iconType": "3"
+          }
+        ]
+      },
+      "labelList": {
+        "topTabList": [
+          {
+            "tabId": "1",
+            "channelId": "P00000063396",
+            "wordTitle": "爱家",
+            "labe": "x",
+            "labelState": "0",
+            "bubble": "1"
+          },
+          {
+            "tabId": "9",
+            "channelId": "P00000099999",
+            "wordTitle": "精选",
+            "labelState": "0",
+            "labe": "y",
+            "bubble": "1"
+          }
+        ]
+      },
+      "keep": "中文内容😀"
+    }
+  },
+  "keyPair": {
+    "name": "2",
+    "keyHex": "47533756656c6b4a6c35495431757751",
+    "ivHex": "39373931303237333431373131383139"
+  },
+  "expected": {
+    "rewritten": true,
+    "bottomTitles": [
+      "首页",
+      "通信"
+    ],
+    "topTitles": [
+      "精选"
+    ],
+    "commBubble": "0",
+    "commImgSelected": "https://h.app.coc.10086.cn/cmccpure/comm_sel.png",
+    "rTokenRecomputed": true,
+    "keep": "中文内容😀",
+    "topTabBubble": "0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "name": "cmcc_sign_response_qwhdmark",
+  "note": "脱敏合成样本：/qwhdmark/ 响应头 Set-Cookie（数组形态）捕获 QWHD_SESSION_TOKEN 并合成 h5Cookie。",
+  "platform": "Surge http-response / Loon http-response（cmcc_sign*.js）",
+  "hook": "http-response",
+  "initialStore": {
+    "version": 2,
+    "order": [
+      "13800000000"
+    ],
+    "active": "13800000000",
+    "accounts": {
+      "13800000000": {
+        "phone": "13800000000"
+      }
+    }
+  },
+  "request": {
+    "url": "https://wx.10086.cn/qwhdhub/qwhdmark/60262604?channelId=CHANNEL_SANITIZED",
+    "headers": {
+      "User-Agent": "Mozilla/5.0 (Sanitized H5)"
+    }
+  },
+  "response": {
+    "headers": {
+      "Content-Type": "text/html",
+      "Set-Cookie": [
+        "qwhd_center_router=san-route-2; Path=/",
+        "yx=san-yx-2; Path=/",
+        "QWHD_SESSION_TOKEN=sanitized-h5-token-0002; Path=/; HttpOnly"
+      ]
+    },
+    "body": "<html><body>sanitized</body></html>"
+  },
+  "expected": {
+    "h5Token": "sanitized-h5-token-0002",
+    "h5Cookie": "qwhd_center_router=san-route-2; yx=san-yx-2; QWHD_SESSION_TOKEN=sanitized-h5-token-0002",
+    "referer": "https://wx.10086.cn/qwhdhub/qwhdmark/60262604?channelId=CHANNEL_SANITIZED",
+    "notifySubtitle": "账号 1 · CK 已获取"
+  }
+}
