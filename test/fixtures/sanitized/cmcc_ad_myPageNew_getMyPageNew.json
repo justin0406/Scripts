@@ -1,0 +1,82 @@
+{
+  "name": "cmcc_ad_myPageNew_getMyPageNew",
+  "note": "脱敏合成样本：按 cmcc-ad-clean.js DN/myPageNew/getMyPageNew 响应形状构造（X-Pen=1 时 body 为 {body:\"<base64>\"} 信封）。",
+  "platform": "Surge [http-response] / Loon http-response（cmcc-ad-clean.js）",
+  "hook": "http-response",
+  "argument": "",
+  "request": {
+    "url": "https://client.app.coc.10086.cn/biz-orange/DN/myPageNew/getMyPageNew?t=1700000000001",
+    "headers": {
+      "x-nonce": "sanitized-nonce-0002"
+    }
+  },
+  "response": {
+    "headers": {
+      "X-Pen": "1",
+      "r-token": "r-token",
+      "Content-Type": "application/json"
+    },
+    "body": "{\"body\":\"Z7+Bl7KvHfCvfJsNWgS8p4uCDWYkAcIqplVEW3/seTHLIAr03qBEim+EqEJtbgDso60jVguS/0bULgSMROhUkHDfE/h+x9uZ3b256A3qZPwCcupFDy+1wHSt/5P348fXTXRUyvx8aD8LqdnUYlfh9k382UC7Ku3eMMKfTZoRWzvy2MMwiWDc/O5ppsl6sBVUGPlF6uJmZNJm+0ceGLeeN8oxgkO/pl8LrErsMaYWK1O5JIdAfME3ioCnqcTZJZp4ZMYINATzhCZ3RykNicXk8aavqoP2TlONaDQMRqlxVtV/nUUgLpRq9YntuVtUBl+jBlNaPHN7VKWgJfE0jfTistgmOUJ6EkF39RloyJ0P7VBsX3/yH34e9b/eTMTyoljDi0tXrnNtI5TqTTQ0ms319i6VsQvKWjVHHfh2CQnpD+FMY+6wcHemk1XoXI87TJ2S7xdwUQPeXuNhcAOHoLzfF904kCZjUv7tbokJi+yPK3tf5xSI4EDR9nDpJ+L9CQoif/VOmfdVIsmObJ8HKKA9uePmy3yq6iibxr9sHFoz+pN/1UFYNw+wPEqRJEATVEiWbaFwy8ya98u+w1Rtk8vMkH6f+jhgjZVcVTi+vEoXy0AVmssxlJqM5nzVgqFRsYDkUFR3UOrDzAK65IJdpO9VFQ==\"}"
+  },
+  "plaintext": {
+    "retCode": "000000",
+    "rspBody": {
+      "areaList": [
+        {
+          "areaId": "20260104006",
+          "areaName": "我的服务",
+          "cornerIsShow": "1",
+          "cornerMarkType": "1",
+          "moduleList": [
+            {
+              "moduleId": "msiconmd",
+              "adverList": [
+                {
+                  "markId": "sanitized-mark",
+                  "actionType": "1",
+                  "linkUrl": "https://h.app.coc.10086.cn/a",
+                  "imageUrl": "old.png"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "areaId": "2",
+          "areaName": "标题栏服务入口"
+        },
+        {
+          "areaId": "3",
+          "areaName": "广告区"
+        }
+      ],
+      "cubeList": [
+        {
+          "areaName": "我的服务",
+          "cornerIsShow": "1",
+          "cornerMarkType": "1"
+        },
+        {
+          "areaName": "其他"
+        }
+      ]
+    }
+  },
+  "keyPair": {
+    "name": "1",
+    "keyHex": "555669633036747058674d4e6941706d",
+    "ivHex": "39373931303237333431373131383139"
+  },
+  "expected": {
+    "rewritten": true,
+    "areaNames": [
+      "我的服务",
+      "标题栏服务入口"
+    ],
+    "cubeCount": 1,
+    "cubeCornerIsShow": "2",
+    "injectedMarkId": "cmccpure_settings_entry",
+    "adverCount": 2,
+    "rTokenRecomputed": true
+  }
+}
