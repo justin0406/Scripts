@@ -1,0 +1,8 @@
+{
+  "name": "scripts",
+  "private": true,
+  "description": "个人脚本集合（Loon/Surge 插件 / 用户脚本 / 青龙）。测试零 npm 依赖，仅用 node --test（Node 20+）。",
+  "scripts": {
+    "test": "node --test test/"
+  }
+}

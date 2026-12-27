@@ -31,6 +31,7 @@ https://raw.githubusercontent.com/justin0406/Scripts/main/pdddk/pdddk_loon.lpx
 
 ## 说明
 
+- 仅抓取网页域（如 `m.pinduoduo.net`）的 Cookie 到 `cookies` 桶；`api.pinduoduo.com` 的 Cookie 明确忽略（不再维护只写不读的 `apiCookies` 桶，旧状态中的该桶会在下次抓取时清理）。
 - 原脚本：<https://github.com/ZenmoFeiShi/Qx/blob/main/pdddk.js>
 - 插件写法参考：<https://github.com/csjoyxy/loon-scripts>
 - 本适配版仅用于 Loon；Quantumult X 请直接使用 Qx 原脚本。
